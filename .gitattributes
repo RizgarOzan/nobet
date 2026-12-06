@@ -1,0 +1,3 @@
+# Keep GitHub primary language detection focused on the .NET C# engine
+docs/** linguist-vendored
+src/Nobet.Server/wwwroot/** linguist-vendored

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nöbet — Telekom &amp; Cloud Kök-Neden Motoru</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Nöbet</h1>
+      <span class="subtitle" data-i18n="subtitle">Telekom &amp; Cloud Arıza Kök-Neden ve Chaos Replay Konsolu</span>
+    </div>
+
+    <div class="topbar-meta">
+      <div class="status-pill" id="conn-status">
+        <span class="dot"></span>
+        <span id="conn-label" data-i18n="live">Canlı</span>
+        <span class="mono" id="tick-badge">t=0000</span>
+      </div>
+      <button type="button" class="btn-ghost" id="btn-pause" data-i18n="pause">Duraklat</button>
+      <button type="button" class="btn-ghost" id="btn-bench" data-i18n="benchBtn">30-Senaryo Benchmark</button>
+      <a class="btn-ghost" href="/metrics" target="_blank" rel="noopener">Prometheus /metrics</a>
+      <button type="button" class="btn-ghost lang-btn" id="btn-lang">TR / EN</button>
+    </div>
+  </header>
+
+  <section class="chaos-bar" aria-label="Chaos injection">
+    <span class="bar-label" data-i18n="injectLabel">Arıza enjekte et</span>
+    <div class="chaos-buttons" id="chaos-buttons"></div>
+    <button type="button" class="btn-heal" id="btn-heal" data-i18n="heal">Sistemi iyileştir</button>
+  </section>
+
+  <main class="workspace">
+    <section class="stage-pane">
+      <div class="pane-head">
+        <h2 data-i18n="topologyTitle">Canlı servis topolojisi</h2>
+        <div class="legend">
+          <span><i class="swatch ok"></i><em data-i18n="legOk">Sağlıklı</em></span>
+          <span><i class="swatch warn"></i><em data-i18n="legWarn">Yavaş / Uyarı</em></span>
+          <span><i class="swatch crit"></i><em data-i18n="legCrit">Kritik / Kök Neden</em></span>
+          <span><i class="line-swatch sync"></i><em>Sync</em></span>
+          <span><i class="line-swatch async"></i><em>Async</em></span>
+        </div>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="topology-svg" viewBox="0 0 980 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Service dependency graph">
+          <defs>
+            <marker id="arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3a4c63"/>
+            </marker>
+            <marker id="arrow-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ef4444"/>
+            </marker>
+          </defs>
+          <g id="layer-edges"></g>
+          <g id="layer-pulses"></g>
+          <g id="layer-nodes"></g>
+        </svg>
+      </div>
+
+      <div class="inspector" id="node-inspector">
+        <div class="inspector-head">
+          <div>
+            <strong id="insp-name">—</strong>
+            <span class="muted" id="insp-role"></span>
+          </div>
+          <span class="mono muted" id="insp-id"></span>
+        </div>
+        <div class="metric-strip">
+          <div><span class="k">RPS</span><strong class="mono" id="insp-rps">—</strong></div>
+          <div><span class="k">p50</span><strong class="mono" id="insp-p50">—</strong></div>
+          <div><span class="k">p99</span><strong class="mono" id="insp-p99">—</strong></div>
+          <div><span class="k" data-i18n="errRate">Hata</span><strong class="mono" id="insp-err">—</strong></div>
+          <div><span class="k" data-i18n="saturation">Doygunluk</span><strong class="mono" id="insp-sat">—</strong></div>
+          <div><span class="k" data-i18n="queue">Kuyruk</span><strong class="mono" id="insp-q">—</strong></div>
+        </div>
+        <div class="sparkline-row">
+          <span class="k" data-i18n="sparkLabel">p99 geçmişi (son 45 sn)</span>
+          <svg id="insp-spark" viewBox="0 0 360 44" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <aside class="incident-pane">
+      <div class="pane-head">
+        <h2 data-i18n="incidentTitle">Kök-neden ve alarm korelasyonu</h2>
+        <span class="mono muted" id="hash-badge">0x0000</span>
+      </div>
+
+      <div class="compression-banner" id="compression-banner">
+        <div class="comp-stat">
+          <span class="k" data-i18n="rawAlerts">Ham alarm</span>
+          <strong class="mono" id="comp-raw">0</strong>
+        </div>
+        <div class="comp-arrow">→</div>
+        <div class="comp-stat">
+          <span class="k" data-i18n="correlated">Kök olay</span>
+          <strong class="mono" id="comp-inc">0</strong>
+        </div>
+        <div class="comp-stat comp-ratio">
+          <span class="k" data-i18n="noiseCut">Gürültü azaltma</span>
+          <strong class="mono" id="comp-pct">0.0%</strong>
+        </div>
+      </div>
+
+      <div class="incident-body" id="incident-body">
+        <div class="empty-state" id="incident-empty">
+          <p data-i18n="allHealthy">Tüm 10 servis normal taban aralığında. Yayılım ve kök-neden tespitini izlemek için yukarıdan bir arıza enjekte et.</p>
+        </div>
+
+        <div id="incident-active" hidden>
+          <div class="section-block">
+            <h3 data-i18n="rankedTitle">Kök-neden sıralaması (Top-3)</h3>
+            <ol class="candidates" id="candidates-list"></ol>
+          </div>
+
+          <div class="section-block">
+            <div class="block-head">
+              <h3 data-i18n="postmortemTitle">Kanıtlı postmortem (sıfır LLM)</h3>
+              <button type="button" class="btn-mini" id="btn-copy-pm" data-i18n="copy">Kopyala</button>
+            </div>
+            <p class="postmortem-text" id="postmortem-text"></p>
+          </div>
+
+          <div class="section-block">
+            <h3 data-i18n="runbookTitle">Önerilen müdahale (Runbook)</h3>
+            <ol class="runbook-list" id="runbook-list"></ol>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3 data-i18n="tracesTitle">Son dağıtık izler (Trace Spans)</h3>
+          <div class="trace-list mono" id="trace-list"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="timeline-bar">
+    <div class="timeline-head">
+      <div class="timeline-left">
+        <strong data-i18n="timeTravel">Zaman yolculuğu (Time-Travel Replay)</strong>
+        <span class="mono muted" id="replay-indicator">CANLI</span>
+      </div>
+      <button type="button" class="btn-mini" id="btn-back-live" hidden data-i18n="backLive">Canlıya dön</button>
+    </div>
+    <div class="timeline-track-wrap">
+      <div class="timeline-heat" id="timeline-heat"></div>
+      <input type="range" id="timeline-slider" min="0" max="0" value="0" aria-label="Time travel tick">
+    </div>
+  </footer>
+
+  <dialog id="bench-dialog" class="bench-dialog">
+    <div class="dialog-head">
+      <h2 data-i18n="benchTitle">30 Senaryo × 3 Tohum Kök-Neden Benchmark’ı</h2>
+      <button type="button" class="btn-ghost" id="btn-close-bench" data-i18n="close">Kapat</button>
+    </div>
+    <div id="bench-content" class="bench-content"></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

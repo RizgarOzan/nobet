@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nobet.Cli/Nobet.Cli.csproj" />
+    <Project Path="src/Nobet.Core/Nobet.Core.csproj" />
+    <Project Path="src/Nobet.Server/Nobet.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nobet.Core.Tests/Nobet.Core.Tests.csproj" />
+  </Folder>
+</Solution>
