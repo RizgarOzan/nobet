@@ -27,12 +27,15 @@ dotnet run --project src/Nobet.Cli -c Release -- bench --seeds 3
 dotnet run --project src/Nobet.Cli -- replay db-lock-storm
 ```
 
-Docker:
+Docker, Kubernetes, and Azure Container Apps:
 
 ```bash
 docker build -t nobet .
 docker run --rm -p 8080:8080 nobet
+kubectl apply -f deploy/k8s/nobet.yaml
 ```
+
+Azure Container Apps IaC lives in [deploy/azure/containerapp.bicep](deploy/azure/containerapp.bicep) (Log Analytics, managed identity, HTTP autoscaling, and `/healthz` + `/readyz` probes). `Nobet.Server` also emits OpenTelemetry-compatible `System.Diagnostics.ActivitySource` spans (`Nobet.Server`).
 
 ## Architecture
 
@@ -75,7 +78,8 @@ Reproduced by `dotnet run --project src/Nobet.Cli -c Release -- bench --seeds 3`
 | `GET /api/snapshot/{tick}` | Fetch an exact historical tick from the 180-tick ring buffer |
 | `GET /api/benchmark` | Run/return the 30-scenario × 3-seed benchmark report |
 | `GET /metrics` | Prometheus exposition (`nobet_service_p99_latency_ms`, `nobet_raw_alerts_total`, …) |
-| `GET /healthz` | Liveness check with current tick |
+| `GET /healthz` | Liveness probe with current tick |
+| `GET /readyz` | Readiness probe with topology node count and tick |
 
 ## Design decisions & interview notes
 

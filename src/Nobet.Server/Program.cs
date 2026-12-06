@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
@@ -29,10 +30,13 @@ builder.Services.AddHostedService<SimulationTickerService>();
 
 var app = builder.Build();
 
+var activitySource = new ActivitySource("Nobet.Server", "1.0.0");
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok", tick = runtime.Latest.Tick }));
+app.MapGet("/readyz", () => Results.Ok(new { status = "ready", services = runtime.Topology.Nodes.Count, tick = runtime.Latest.Tick }));
 
 app.MapGet("/metrics", () => Results.Text(runtime.FormatPrometheusMetrics(), "text/plain; version=0.0.4; charset=utf-8"));
 
@@ -64,6 +68,8 @@ app.MapGet("/api/snapshot/{tick:int}", (int tick) =>
 
 app.MapPost("/api/chaos/{scenarioId}", (string scenarioId) =>
 {
+    using var span = activitySource.StartActivity("nobet.chaos.inject");
+    span?.SetTag("nobet.scenario.id", scenarioId);
     var fault = runtime.InjectScenario(scenarioId);
     if (fault is null)
         return Results.NotFound(new { error = $"Unknown scenario '{scenarioId}'." });
@@ -73,6 +79,7 @@ app.MapPost("/api/chaos/{scenarioId}", (string scenarioId) =>
     broker.Publish(s1);
     var s2 = runtime.Step();
     broker.Publish(s2);
+    span?.SetTag("nobet.tick", s2.Tick);
     return Results.Ok(new { fault, latest = s2 });
 });
 
