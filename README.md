@@ -7,6 +7,8 @@
 A deterministic telecom and cloud root-cause correlation engine with a live Chaos & Time-Travel Replay console.
 **[Try the live interactive demo in your browser](https://rizgarozan.github.io/nobet/)** (zero install; runs the same deterministic engine client-side, or run the full ASP.NET Core + SSE + Prometheus server locally below).
 
+<p align="center"><a href="https://rizgarozan.github.io/nobet/"><img src="docs/media/console.webp" width="900" alt="Nöbet console after injecting a DB lock storm: 136 raw alarms collapse to one incident, Postgres Primary ranked #1 root cause at 96.8%, with the evidence-backed postmortem and time-travel replay bar. The UI is Turkish with a TR / EN toggle."></a></p>
+
 When a primary database lock or a carrier SMSC outage hits a 10-service telecom topology, alerting rules fire hundreds of downstream alarms across callers. Nöbet separates victims from the root cause using dependency-graph topology, temporal onset lead and frozen rolling baselines — compressing alert storms into a single correlated incident with an evidence-backed postmortem (zero LLM required) and Prometheus metrics.
 
 ## Run it
