@@ -61,8 +61,8 @@ Reproduced by `dotnet run --project src/Nobet.Cli -c Release -- bench --seeds 3`
 
 | Metric | Measured |
 |---|---|
-| Top-1 root-cause accuracy | **90 / 90 (100.0%)** |
-| Top-3 root-cause accuracy | **90 / 90 (100.0%)** |
+| Top-1 root-cause accuracy (single-fault synthetic suite) | **90 / 90 (100.0%)** |
+| Top-3 root-cause accuracy (single-fault synthetic suite) | **90 / 90 (100.0%)** |
 | Alert compression | **99.6% mean** (21,915 raw alerts → 90 incidents) |
 | Mean time to detect (MTTD) | **0.00 ticks** (detected on onset tick) |
 | Engine throughput | **~92k telemetry samples/sec** (single laptop, Release) |
@@ -81,12 +81,12 @@ Reproduced by `dotnet run --project src/Nobet.Cli -c Release -- bench --seeds 3`
 | `GET /healthz` | Liveness probe with current tick |
 | `GET /readyz` | Readiness probe with topology node count and tick |
 
-## Design decisions & interview notes
+## Design decisions & architecture notes
 
 - [ADR 0001 — Deterministic PCG32 simulation and FNV-1a state hashing](docs/decisions/0001-deterministic-simulation.md)
 - [ADR 0002 — Graph-first causal ranking instead of LLM-only triage](docs/decisions/0002-graph-first-vs-llm.md)
 - [ADR 0003 — Baseline freezing during active anomalies](docs/decisions/0003-baseline-freeze.md)
-- [Defense guide — 10 deep engineering questions and answers](docs/defense-guide.md)
+- [Architecture & tradeoff FAQ](docs/architecture-notes.md)
 
 ## Known limits
 
